@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MP - Makata Pilipinas Gallery</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: white;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(0, 0, 0, 0.9);
+            padding: 1rem 2rem;
+            border-bottom: 1px solid #333;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: #ccc;
+            margin-top: 0.2rem;
+        }
+
+        .upload-btn {
+            background: #fff;
+            color: #000;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .upload-btn:hover {
+            background: #f0f0f0;
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .image-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .image-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .image-card img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .image-card:hover img {
+            transform: scale(1.05);
+        }
+
+        .image-info {
+            padding: 1rem;
+        }
+
+        .image-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .image-meta {
+            color: #ccc;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .image-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.8rem;
+        }
+
+        .action-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .like-btn.liked {
+            background: #ff4757;
+        }
+
+        .delete-btn:hover {
+            background: #ff4757;
+        }
+
+        /* Upload Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #2d2d2d;
+            padding: 2rem;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: #ccc;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .upload-area {
+            border: 2px dashed #666;
+            border-radius: 10px;
+            padding: 3rem 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .upload-area.dragover {
+            border-color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.7;
+        }
+
+        .upload-text {
+            margin-bottom: 1rem;
+            color: #ccc;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .choose-file-btn {
+            background: #fff;
+            color: #000;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .choose-file-btn:hover {
+            background: #f0f0f0;
+        }
+
+        /* Image Popup */
+        .image-popup {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .image-popup.active {
+            display: flex;
+        }
+
+        .popup-content {
+            position: relative;
+            max-width: 90%;
+            max-height: 90%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .popup-image {
+            max-width: 100%;
+            max-height: 80vh;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        .popup-info {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            text-align: center;
+            min-width: 300px;
+        }
+
+        .popup-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .popup-meta {
+            color: #ccc;
+            font-size: 0.9rem;
+        }
+
+        .popup-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            border: none;
+            color: white;
+            font-size: 2rem;
+            padding: 1rem;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .popup-nav:hover {
+            background: rgba(0, 0, 0, 0.9);
+        }
+
+        .popup-prev {
+            left: 2rem;
+        }
+
+        .popup-next {
+            right: 2rem;
+        }
+
+        .popup-close {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            background: rgba(0, 0, 0, 0.7);
+            border: none;
+            color: white;
+            font-size: 2rem;
+            padding: 0.5rem;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .popup-close:hover {
+            background: rgba(0, 0, 0, 0.9);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #ccc;
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-title {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: #fff;
+        }
+
+        .empty-text {
+            margin-bottom: 2rem;
+        }
+
+        /* Storage Info */
+        .storage-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .storage-bar {
+            flex: 1;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            margin: 0 1rem;
+            overflow: hidden;
+        }
+
+        .storage-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #FFC107, #FF5722);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .gallery {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 1rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .popup-nav {
+                font-size: 1.5rem;
+                padding: 0.8rem;
+            }
+
+            .popup-prev {
+                left: 1rem;
+            }
+
+            .popup-next {
+                right: 1rem;
+            }
+
+            .popup-close {
+                top: 1rem;
+                right: 1rem;
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Success/Error Messages */
+        .message {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            z-index: 3000;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .message.show {
+            transform: translateX(0);
+        }
+
+        .message.success {
+            background: #4CAF50;
+        }
+
+        .message.error {
+            background: #FF5722;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div>
+                <a href="#" class="logo">MP - Makata Pilipinas</a>
+                <div class="subtitle">Gallery</div>
+            </div>
+            <button class="upload-btn" onclick="openUploadModal()">
+                📸 Upload Image
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Storage Info -->
+        <div class="storage-info">
+            <span>Storage: <span id="storageUsed">0</span> / <span id="storageLimit">5</span> MB</span>
+            <div class="storage-bar">
+                <div class="storage-fill" id="storageFill"></div>
+            </div>
+            <span id="storagePercent">0%</span>
+        </div>
+
+        <!-- Gallery -->
+        <div id="gallery" class="gallery">
+            <!-- Images will be loaded here -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <div class="empty-icon">🖼️</div>
+            <h3 class="empty-title">No images yet</h3>
+            <p class="empty-text">Start building your collection by uploading your first image</p>
+            <button class="upload-btn" onclick="openUploadModal()">
+                Upload Your First Image
+            </button>
+        </div>
+    </div>
+
+    <!-- Upload Modal -->
+    <div id="uploadModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Upload Images</h2>
+                <button class="close-btn" onclick="closeUploadModal()">&times;</button>
+            </div>
+            <div class="upload-area" id="uploadArea" onclick="document.getElementById('fileInput').click()">
+                <div class="upload-icon">📁</div>
+                <div class="upload-text">
+                    <p>Drag and drop your images here</p>
+                    <p style="margin-top: 0.5rem; font-size: 0.9rem;">or</p>
+                </div>
+                <button class="choose-file-btn">Choose Files</button>
+                <input type="file" id="fileInput" class="file-input" multiple accept="image/*">
+            </div>
+            <p style="text-align: center; margin-top: 1rem; color: #ccc; font-size: 0.9rem;">
+                Supported formats: JPG, PNG, WebP (Max 5MB each)
+            </p>
+        </div>
+    </div>
+
+    <!-- Image Popup -->
+    <div id="imagePopup" class="image-popup">
+        <button class="popup-close" onclick="closeImagePopup()">&times;</button>
+        <button class="popup-nav popup-prev" onclick="navigateImage(-1)">‹</button>
+        <button class="popup-nav popup-next" onclick="navigateImage(1)">›</button>
+        <div class="popup-content">
+            <img id="popupImage" class="popup-image" src="" alt="">
+            <div class="popup-info">
+                <div class="popup-title" id="popupTitle"></div>
+                <div class="popup-meta" id="popupMeta"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let images = [];
+        let currentImageIndex = 0;
+        const STORAGE_LIMIT = 5 * 1024 * 1024; // 5MB in bytes
+        const CHUNK_SIZE = 64 * 1024; // 64KB chunks
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            loadImages();
+            updateStorageInfo();
+            setupEventListeners();
+        });
+
+        // Setup event listeners
+        function setupEventListeners() {
+            const uploadArea = document.getElementById('uploadArea');
+            const fileInput = document.getElementById('fileInput');
+
+            // Drag and drop
+            uploadArea.addEventListener('dragover', handleDragOver);
+            uploadArea.addEventListener('dragleave', handleDragLeave);
+            uploadArea.addEventListener('drop', handleDrop);
+
+            // File input
+            fileInput.addEventListener('change', handleFileSelect);
+
+            // Keyboard navigation
+            document.addEventListener('keydown', handleKeyPress);
+
+            // Click outside to close modals
+            document.getElementById('uploadModal').addEventListener('click', function(e) {
+                if (e.target === this) closeUploadModal();
+            });
+
+            document.getElementById('imagePopup').addEventListener('click', function(e) {
+                if (e.target === this) closeImagePopup();
+            });
+        }
+
+        // Drag and drop handlers
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.currentTarget.classList.add('dragover');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('dragover');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('dragover');
+            const files = Array.from(e.dataTransfer.files);
+            processFiles(files);
+        }
+
+        // File selection handler
+        function handleFileSelect(e) {
+            const files = Array.from(e.target.files);
+            processFiles(files);
+        }
+
+        // Process uploaded files
+        async function processFiles(files) {
+            const imageFiles = files.filter(file => file.type.startsWith('image/'));
+            
+            if (imageFiles.length === 0) {
+                showMessage('Please select valid image files', 'error');
+                return;
+            }
+
+            let successCount = 0;
+            let errorCount = 0;
+
+            for (const file of imageFiles) {
+                try {
+                    // Validate file size
+                    if (file.size > 5 * 1024 * 1024) {
+                        showMessage(`${file.name}: File too large (max 5MB)`, 'error');
+                        errorCount++;
+                        continue;
+                    }
+
+                    // Check storage space
+                    if (!checkStorageSpace(file.size)) {
+                        showMessage('Storage quota exceeded. Some old images were removed.', 'error');
+                        cleanupOldImages();
+                    }
+
+                    // Compress and save image
+                    const compressedImage = await compressImage(file);
+                    await saveImageToStorage(compressedImage, file.name);
+                    successCount++;
+
+                } catch (error) {
+                    console.error('Error processing file:', error);
+                    errorCount++;
+                }
+            }
+
+            // Show results
+            if (successCount > 0) {
+                showMessage(`Successfully uploaded ${successCount} image${successCount > 1 ? 's' : ''}`, 'success');
+                loadImages();
+                updateStorageInfo();
+            }
+
+            if (errorCount > 0) {
+                showMessage(`Failed to upload ${errorCount} image${errorCount > 1 ? 's' : ''}`, 'error');
+            }
+
+            closeUploadModal();
+        }
+
+        // Compress image
+        function compressImage(file, quality = 0.8) {
+            return new Promise((resolve) => {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                const img = new Image();
+
+                img.onload = function() {
+                    // Calculate new dimensions
+                    let { width, height } = img;
+                    const maxDimension = 1200;
+
+                    if (width > maxDimension || height > maxDimension) {
+                        if (width > height) {
+                            height = (height * maxDimension) / width;
+                            width = maxDimension;
+                        } else {
+                            width = (width * maxDimension) / height;
+                            height = maxDimension;
+                        }
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+
+                    // Draw and compress
+                    ctx.drawImage(img, 0, 0, width, height);
+                    canvas.toBlob(resolve, 'image/jpeg', quality);
+                };
+
+                img.src = URL.createObjectURL(file);
+            });
+        }
+
+        // Save image to localStorage with chunking
+        async function saveImageToStorage(blob, originalName) {
+            const reader = new FileReader();
+            
+            return new Promise((resolve, reject) => {
+                reader.onload = function(e) {
+                    try {
+                        const base64Data = e.target.result.split(',')[1];
+                        const imageId = Date.now().toString();
+                        
+                        // Create image metadata
+                        const imageData = {
+                            id: imageId,
+                            name: originalName,
+                            uploadDate: new Date().toISOString(),
+                            size: blob.size,
+                            likes: 0,
+                            comments: []
+                        };
+
+                        // Store image in chunks
+                        const chunks = [];
+                        for (let i = 0; i < base64Data.length; i += CHUNK_SIZE) {
+                            chunks.push(base64Data.slice(i, i + CHUNK_SIZE));
+                        }
+
+                        // Save chunks
+                        chunks.forEach((chunk, index) => {
+                            localStorage.setItem(`img_${imageId}_chunk_${index}`, chunk);
+                        });
+
+                        // Save metadata
+                        localStorage.setItem(`img_${imageId}_meta`, JSON.stringify({
+                            ...imageData,
+                            chunks: chunks.length
+                        }));
+
+                        // Update images list
+                        const imagesList = JSON.parse(localStorage.getItem('images_list') || '[]');
+                        imagesList.push(imageId);
+                        localStorage.setItem('images_list', JSON.stringify(imagesList));
+
+                        resolve();
+                    } catch (error) {
+                        reject(error);
+                    }
+                };
+
+                reader.readAsDataURL(blob);
+            });
+        }
+
+        // Load images from storage
+        function loadImages() {
+            try {
+                const imagesList = JSON.parse(localStorage.getItem('images_list') || '[]');
+                images = [];
+
+                imagesList.forEach(imageId => {
+                    try {
+                        const metaData = JSON.parse(localStorage.getItem(`img_${imageId}_meta`));
+                        if (metaData) {
+                            // Reconstruct image data
+                            let base64Data = '';
+                            for (let i = 0; i < metaData.chunks; i++) {
+                                const chunk = localStorage.getItem(`img_${imageId}_chunk_${i}`);
+                                if (chunk) base64Data += chunk;
+                            }
+
+                            images.push({
+                                ...metaData,
+                                dataUrl: `data:image/jpeg;base64,${base64Data}`
+                            });
+                        }
+                    } catch (error) {
+                        console.error('Error loading image:', error);
+                        // Remove corrupted image
+                        removeImageFromStorage(imageId);
+                    }
+                });
+
+                // Sort by upload date (newest first)
+                images.sort((a, b) => new Date(b.uploadDate) - new Date(a.uploadDate));
+                
+                renderGallery();
+            } catch (error) {
+                console.error('Error loading images:', error);
+                images = [];
+                renderGallery();
+            }
+        }
+
+        // Render gallery
+        function renderGallery() {
+            const gallery = document.getElementById('gallery');
+            const emptyState = document.getElementById('emptyState');
+
+            if (images.length === 0) {
+                gallery.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            gallery.style.display = 'grid';
+            emptyState.style.display = 'none';
+
+            gallery.innerHTML = images.map((image, index) => `
+                <div class="image-card" onclick="openImagePopup(${index})">
+                    <img src="${image.dataUrl}" alt="${image.name}" loading="lazy">
+                    <div class="image-info">
+                        <div class="image-title">${image.name}</div>
+                        <div class="image-meta">
+                            <span>${new Date(image.uploadDate).toLocaleDateString()}</span>
+                            <span>${(image.size / 1024).toFixed(1)} KB</span>
+                        </div>
+                        <div class="image-actions">
+                            <button class="action-btn like-btn ${image.liked ? 'liked' : ''}" 
+                                    onclick="event.stopPropagation(); toggleLike('${image.id}')">
+                                ❤️ ${image.likes}
+                            </button>
+                            <button class="action-btn" onclick="event.stopPropagation(); addComment('${image.id}')">
+                                💬 ${image.comments.length}
+                            </button>
+                            <button class="action-btn delete-btn" onclick="event.stopPropagation(); deleteImage('${image.id}')">
+                                🗑️ Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Modal functions
+        function openUploadModal() {
+            document.getElementById('uploadModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeUploadModal() {
+            document.getElementById('uploadModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+            document.getElementById('fileInput').value = '';
+        }
+
+        // Image popup functions
+        function openImagePopup(index) {
+            currentImageIndex = index;
+            updatePopup();
+            document.getElementById('imagePopup').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeImagePopup() {
+            document.getElementById('imagePopup').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        function navigateImage(direction) {
+            currentImageIndex += direction;
+            if (currentImageIndex < 0) currentImageIndex = images.length - 1;
+            if (currentImageIndex >= images.length) currentImageIndex = 0;
+            updatePopup();
+        }
+
+        function updatePopup() {
+            if (images.length === 0) return;
+
+            const image = images[currentImageIndex];
+            document.getElementById('popupImage').src = image.dataUrl;
+            document.getElementById('popupTitle').textContent = image.name;
+            document.getElementById('popupMeta').innerHTML = `
+                Uploaded: ${new Date(image.uploadDate).toLocaleDateString()} • 
+                Size: ${(image.size / 1024).toFixed(1)} KB • 
+                ❤️ ${image.likes} • 💬 ${image.comments.length}
+            `;
+        }
+
+        // Keyboard navigation
+        function handleKeyPress(e) {
+            if (document.getElementById('imagePopup').classList.contains('active')) {
+                switch(e.key) {
+                    case 'ArrowLeft':
+                        navigateImage(-1);
+                        break;
+                    case 'ArrowRight':
+                        navigateImage(1);
+                        break;
+                    case 'Escape':
+                        closeImagePopup();
+                        break;
+                }
+            } else if (document.getElementById('uploadModal').classList.contains('active')) {
+                if (e.key === 'Escape') {
+                    closeUploadModal();
+                }
+            }
+        }
+
+        // Image actions
+        function toggleLike(imageId) {
+            const imageIndex = images.findIndex(img => img.id === imageId);
+            if (imageIndex !== -1) {
+                const image = images[imageIndex];
+                image.liked = !image.liked;
+                image.likes += image.liked ? 1 : -1;
+                
+                // Update storage
+                const metaData = JSON.parse(localStorage.getItem(`img_${imageId}_meta`));
+                metaData.likes = image.likes;
+                metaData.liked = image.liked;
+                localStorage.setItem(`img_${imageId}_meta`, JSON.stringify(metaData));
+                
+                renderGallery();
+            }
+        }
+
+        function addComment(imageId) {
+            const comment = prompt('Add a comment:');
+            if (comment && comment.trim()) {
+                const imageIndex = images.findIndex(img => img.id === imageId);
+                if (imageIndex !== -1) {
+                    const newComment = {
+                        id: Date.now().toString(),
+                        text: comment.trim(),
+                        date: new Date().toISOString()
+                    };
+                    
+                    images[imageIndex].comments.push(newComment);
+                    
+                    // Update storage
+                    const metaData = JSON.parse(localStorage.getItem(`img_${imageId}_meta`));
+                    metaData.comments = images[imageIndex].comments;
+                    localStorage.setItem(`img_${imageId}_meta`, JSON.stringify(metaData));
+                    
+                    renderGallery();
+                    showMessage('Comment added!', 'success');
+                }
+            }
+        }
+
+        function deleteImage(imageId) {
+            if (confirm('Are you sure you want to delete this image?')) {
+                removeImageFromStorage(imageId);
+                loadImages();
+                updateStorageInfo();
+                showMessage('Image deleted', 'success');
+            }
+        }
+
+        // Storage management
+        function removeImageFromStorage(imageId) {
+            try {
+                // Get metadata to know how many chunks to remove
+                const metaData = JSON.parse(localStorage.getItem(`img_${imageId}_meta`));
+                if (metaData) {
+                    // Remove chunks
+                    for (let i = 0; i < metaData.chunks; i++) {
+                        localStorage.removeItem(`img_${imageId}_chunk_${i}`);
+                    }
+                }
+                
+                // Remove metadata
+                localStorage.removeItem(`img_${imageId}_meta`);
+                
+                // Update images list
+                const imagesList = JSON.parse(localStorage.getItem('images_list') || '[]');
+                const updatedList = imagesList.filter(id => id !== imageId);
+                localStorage.setItem('images_list', JSON.stringify(updatedList));
+                
+            } catch (error) {
+                console.error('Error removing image:', error);
+            }
+        }
+
+        function checkStorageSpace(newImageSize) {
+            try {
+                const used = getStorageUsed();
+                return (used + newImageSize) <= STORAGE_LIMIT;
+            } catch (error) {
+                return false;
+            }
+        }
+
+        function getStorageUsed() {
+            let total = 0;
+            for (let key in localStorage) {
+                if (localStorage.hasOwnProperty(key)) {
+                    total += localStorage[key].length;
+                }
+            }
+            return total;
+        }
+
+        function cleanupOldImages() {
+            // Remove oldest images until we have enough space
+            const imagesList = JSON.parse(localStorage.getItem('images_list') || '[]');
+            const imagesToRemove = Math.ceil(imagesList.length * 0.2); // Remove 20% of oldest images
+            
+            for (let i = 0; i < imagesToRemove && imagesList.length > 0; i++) {
+                const oldestImageId = imagesList.shift();
+                removeImageFromStorage(oldestImageId);
+            }
+            
+            localStorage.setItem('images_list', JSON.stringify(imagesList));
+        }
+
+        function updateStorageInfo() {
+            const used = getStorageUsed();
+            const usedMB = (used / (1024 * 1024)).toFixed(2);
+            const percentage = Math.min((used / STORAGE_LIMIT) * 100, 100);
+            
+            document.getElementById('storageUsed').textContent = usedMB;
+            document.getElementById('storagePercent').textContent = `${percentage.toFixed(1)}%`;
+            document.getElementById('storageFill').style.width = `${percentage}%`;
+        }
+
+        // Utility functions
+        function showMessage(text, type = 'success') {
+            const message = document.createElement('div');
+            message.className = `message ${type}`;
+            message.textContent = text;
+            document.body.appendChild(message);
+            
+            setTimeout(() => message.classList.add('show'), 100);
+            setTimeout(() => {
+                message.classList.remove('show');
+                setTimeout(() => document.body.removeChild(message), 300);
+            }, 3000);
+        }
+
+        // Export/Import functions (bonus features)
+        function exportGallery() {
+            const data = {
+                images: images.map(img => ({
+                    id: img.id,
+                    name: img.name,
+                    uploadDate: img.uploadDate,
+                    size: img.size,
+                    likes: img.likes,
+                    comments: img.comments,
+                    dataUrl: img.dataUrl
+                })),
+                exportDate: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `mp-gallery-export-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importGallery(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.images && Array.isArray(data.images)) {
+                        // Clear existing images
+                        const imagesList = JSON.parse(localStorage.getItem('images_list') || '[]');
+                        imagesList.forEach(id => removeImageFromStorage(id));
+                        
+                        // Import new images
+                        data.images.forEach(async (imageData) => {
+                            // Convert dataUrl back to blob and save
+                            const response = await fetch(imageData.dataUrl);
+                            const blob = await response.blob();
+                            await saveImageToStorage(blob, imageData.name);
+                        });
+                        
+                        loadImages();
+                        updateStorageInfo();
+                        showMessage('Gallery imported successfully!', 'success');
+                    }
+                } catch (error) {
+                    showMessage('Error importing gallery', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+    </script>
+</body>
+</html>
